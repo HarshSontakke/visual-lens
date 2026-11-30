@@ -1,0 +1,32 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Data and models (too large for git; see README)
+data/*
+!data/raw/
+!data/test/
+data/raw/*
+data/test/*
+!data/raw/.gitkeep
+!data/test/.gitkeep
+qdrant_storage/
+*.npy
+*.parquet
+*.db
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Secrets
+.env
+kaggle.json
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

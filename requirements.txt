@@ -1,0 +1,30 @@
+# Install PyTorch FIRST (it needs its own index URL), then this file:
+#   CPU:  pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#   GPU:  copy the CUDA command from https://pytorch.org/get-started/locally/
+#   then: pip install -r requirements.txt
+
+# Phase 1 - datasets
+kaggle
+
+# Phase 2 - embeddings, vector DB, API
+open_clip_torch
+qdrant-client
+pandas
+pyarrow
+numpy
+pillow
+tqdm
+fastapi
+uvicorn[standard]
+python-multipart
+
+# Phase 3 - safety gate and object detection
+transformers
+
+# Phase 6 - brand recognition
+easyocr
+rapidfuzz
+
+# Phase 7 - tests
+pytest
+httpx
