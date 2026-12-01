@@ -4,6 +4,8 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps
 from app.clip_model import encode_image
 from app.db import client
+from app.safety import check
+from app.detect import detect
 
 app = FastAPI(title="Visual-Lens")
 app.mount("/api/images_384", StaticFiles(directory="data/images_384"), name="images")
@@ -28,11 +30,20 @@ def to_result(hit):
             "brand": p.get("brand"), "price": p.get("price"),
             "type": p.get("article_type"), "image_url": "/api/" + p["image_path"]}
 
-@app.post("/api/search")
-def search(file: UploadFile = File(...), k: int = Form(10)):
+@app.post("/api/detect")
+def detect_objects(file: UploadFile = File(...)):
     img = load_image(file.file.read())
-    hits = client.query_points("products", query=encode_image(img).tolist(), limit=k).points
-    return {"results": [to_result(h) for h in hits]}
+    _, warning = check(img)
+    return {"warning": warning, "width": img.width, "height": img.height, "boxes": detect(img)}
+
+@app.post("/api/search")
+def search(file: UploadFile = File(...), box: str = Form(""), k: int = Form(10)):
+    img = load_image(file.file.read())
+    vec, warning = check(img)
+    if box:  # "x0,y0,x1,y1" in the same pixels /api/detect returned
+        vec = encode_image(img.crop(tuple(map(int, box.split(",")))))
+    hits = client.query_points("products", query=vec.tolist(), limit=k).points
+    return {"warning": warning, "results": [to_result(h) for h in hits]}
 
 @app.get("/api/health")
 def health():
