@@ -1,4 +1,2 @@
-"""Qdrant client (http://localhost:6333).
-
-Phase 2 of the build roadmap. Code goes here in that phase.
-"""
+from qdrant_client import QdrantClient
+client = QdrantClient(url="http://localhost:6333")
