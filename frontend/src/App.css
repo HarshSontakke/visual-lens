@@ -1,0 +1,14 @@
+main { max-width: 960px; margin: 0 auto; padding: 16px; font-family: system-ui, sans-serif; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.grow { flex: 1 1 220px; padding: 10px; }
+.btn { padding: 10px 14px; border: 1px solid #888; border-radius: 8px; background: none; color: inherit; cursor: pointer; }
+.btn.primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+.preview { position: relative; display: inline-block; max-width: 100%; }
+.preview img { display: block; max-width: 100%; max-height: 60vh; }
+.box { position: absolute; background: transparent; border: 2px dashed #fff; box-shadow: 0 0 0 1px #000; }
+.box.picked { border: 3px solid #1a73e8; }
+.camera video { width: 100%; max-height: 60vh; }
+.message { color: #d93025; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.grid img { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; background: #f4f4f4; border-radius: 8px; }
+.grid h3 { font-size: 14px; margin: 6px 0 2px; }
