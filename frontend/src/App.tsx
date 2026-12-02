@@ -17,9 +17,10 @@ export default function App() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [camera, setCamera] = useState(false);
+  const [brand, setBrand] = useState("");
 
   async function choose(f: File) {
-    setFile(f); setPreview(URL.createObjectURL(f)); setResults([]); setBoxes([]); setPicked(null); setMessage("");
+    setFile(f); setPreview(URL.createObjectURL(f)); setResults([]); setBoxes([]); setPicked(null); setMessage(""); setBrand("");
     const fd = new FormData();
     fd.append("file", f);
     setBusy(true);
@@ -46,6 +47,7 @@ export default function App() {
     setBusy(false);
     if (!r.ok) { setMessage(data.detail); return; }
     setResults(data.results);
+    setBrand(data.brand?.label ?? "");
     setMessage(data.warning ?? "");
   }
 
@@ -77,6 +79,7 @@ export default function App() {
         <button className="btn primary" disabled={!file || busy} onClick={search}>{busy ? "Working…" : "Find similar"}</button>
       </div>
       {message && <p className="message">{message}</p>}
+      {brand && <p><strong>{brand}</strong></p>}
       <section className="grid">
         {results.map((p) => (
           <article key={p.id}>

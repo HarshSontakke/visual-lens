@@ -8,6 +8,7 @@ from app.db import client
 from app.safety import check
 from app.detect import detect
 from app.query import parse_query, guided
+from app.brand import fuse
 
 app = FastAPI(title="Visual-Lens")
 app.mount("/api/images_384", StaticFiles(directory="data/images_384"), name="images")
@@ -49,17 +50,18 @@ def search(file: UploadFile = File(...), box: str = Form(""), text: str = Form("
            brand: str = Form(""), gender: str = Form(""), k: int = Form(10)):
     img = load_image(file.file.read())
     vec, warning = check(img)
+    crop = img.crop(tuple(map(int, box.split(",")))) if box else img
     if box:
-        vec = encode_image(img.crop(tuple(map(int, box.split(",")))))
-    first = client.query_points("products", query=vec.tolist(), limit=1).points
-    top = first[0].payload if first else {}
+        vec = encode_image(crop)
+    plain = client.query_points("products", query=vec.tolist(), limit=10).points
+    top = plain[0].payload if plain else {}
     brand = BRANDS.get(brand.strip().lower(), brand.strip())
     gender = GENDERS.get(gender.strip().lower(), gender.strip())
     style, flt = parse_query(text, top.get("price"), price_min, price_max, brand or None, gender or None)
-    subject = f"a photo of {top.get('article_type') or 'a product'}"
-    query = guided(vec, style, subject)
+    query = guided(vec, style, f"a photo of {top.get('article_type') or 'a product'}")
     hits = client.query_points("products", query=query.tolist(), query_filter=flt, limit=k).points
-    return {"warning": warning, "understood": {"style": style, "filter": str(flt) if flt else None},
+    return {"warning": warning, "brand": fuse(crop, plain),
+            "understood": {"style": style, "filter": str(flt) if flt else None},
             "results": [to_result(h) for h in hits]}
 
 @app.get("/api/filters")
