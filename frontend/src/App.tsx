@@ -51,6 +51,14 @@ export default function App() {
     setMessage(data.warning ?? "");
   }
 
+  async function report(issue: string) {
+    const fd = new FormData();
+    fd.append("issue", issue);
+    fd.append("result_ids", results.map((r) => r.id).join(","));
+    await fetch("/api/feedback", { method: "POST", body: fd });
+    setMessage("Thanks, noted.");
+  }
+
   const pct = (v: number, of: number) => `${(v / of) * 100}%`;
   const onFile = (e: ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; if (f) choose(f); };
 
@@ -89,6 +97,14 @@ export default function App() {
           </article>
         ))}
       </section>
+      {results.length > 0 && (
+        <div className="row">
+          <span>Not right?</span>
+          {["Wrong product type", "Wrong brand", "Not similar"].map((i) => (
+            <button key={i} className="btn" onClick={() => report(i)}>{i}</button>
+          ))}
+        </div>
+      )}
     </main>
   );
 }

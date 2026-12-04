@@ -1,4 +1,4 @@
-import io
+import io, sqlite3, threading, time
 import pandas as pd
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.staticfiles import StaticFiles
@@ -13,6 +13,9 @@ from app.brand import fuse
 app = FastAPI(title="Visual-Lens")
 app.mount("/api/images_384", StaticFiles(directory="data/images_384"), name="images")
 BAD_FILE = "Please upload a JPG, PNG or WebP under 10 MB."
+FEEDBACK = sqlite3.connect("data/feedback.db", check_same_thread=False)
+FEEDBACK.execute("CREATE TABLE IF NOT EXISTS feedback (ts REAL, issue TEXT, detail TEXT, result_ids TEXT)")
+LOCK = threading.Lock()
 CATALOG = pd.read_parquet("data/catalog.parquet")
 BRANDS = {b.lower(): b for b in CATALOG.brand.dropna().unique()}
 GENDERS = {"men": "Men", "man": "Men", "male": "Men", "women": "Women", "woman": "Women",
@@ -63,6 +66,12 @@ def search(file: UploadFile = File(...), box: str = Form(""), text: str = Form("
     return {"warning": warning, "brand": fuse(crop, plain),
             "understood": {"style": style, "filter": str(flt) if flt else None},
             "results": [to_result(h) for h in hits]}
+
+@app.post("/api/feedback", status_code=204)
+def feedback(issue: str = Form(...), detail: str = Form(""), result_ids: str = Form("")):
+    with LOCK:
+        FEEDBACK.execute("INSERT INTO feedback VALUES (?, ?, ?, ?)", (time.time(), issue, detail, result_ids))
+        FEEDBACK.commit()
 
 @app.get("/api/filters")
 def filters():
