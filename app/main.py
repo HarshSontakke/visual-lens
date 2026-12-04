@@ -1,4 +1,5 @@
 import io, sqlite3, threading, time
+from pathlib import Path
 import pandas as pd
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.staticfiles import StaticFiles
@@ -17,7 +18,9 @@ FEEDBACK = sqlite3.connect("data/feedback.db", check_same_thread=False)
 FEEDBACK.execute("CREATE TABLE IF NOT EXISTS feedback (ts REAL, issue TEXT, detail TEXT, result_ids TEXT)")
 LOCK = threading.Lock()
 CATALOG = pd.read_parquet("data/catalog.parquet")
-BRANDS = {b.lower(): b for b in CATALOG.brand.dropna().unique()}
+FLIPKART = Path("data/flipkart.parquet")
+ALL_BRANDS = CATALOG.brand.dropna().tolist() + (pd.read_parquet(FLIPKART).brand.dropna().tolist() if FLIPKART.exists() else [])
+BRANDS = {b.lower(): b for b in ALL_BRANDS}
 GENDERS = {"men": "Men", "man": "Men", "male": "Men", "women": "Women", "woman": "Women",
            "female": "Women", "ladies": "Women", "boys": "Boys", "boy": "Boys",
            "girls": "Girls", "girl": "Girls", "unisex": "Unisex"}
@@ -38,8 +41,9 @@ def load_image(data: bytes) -> Image.Image:
 def to_result(hit):
     p = hit.payload
     return {"id": hit.id, "score": round(hit.score, 3), "name": p["name"],
-            "brand": p.get("brand"), "price": p.get("price"),
-            "type": p.get("article_type"), "image_url": "/api/" + p["image_path"]}
+            "brand": p.get("brand"), "price": p.get("price"), "type": p.get("article_type"),
+            "image_url": p.get("image_url") or "/api/" + p["image_path"],
+            "url": p.get("url"), "source": p.get("source", "catalog")}
 
 @app.post("/api/detect")
 def detect_objects(file: UploadFile = File(...)):
