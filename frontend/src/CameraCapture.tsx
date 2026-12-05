@@ -55,9 +55,8 @@ export default function CameraCapture({ onPhoto, onClose }: Props) {
         <button className="close" onClick={onClose} aria-label="Close">×</button>
         {step === "explain" && (
           <div className="cam-text">
-            <div className="lens small" aria-hidden><span /><span /><span /></div>
             <h2>Scan a product</h2>
-            <p>Visual-Lens needs your camera to scan a product. The photo is used only for this search.</p>
+            <p>glimpse-It needs your camera to scan a product. The photo is used only for this search.</p>
             <button className="btn primary big" onClick={start}>Turn on camera</button>
           </div>
         )}

@@ -119,13 +119,11 @@ export default function App() {
 
   return (
     <div className="page">
-      <div className="glow" aria-hidden />
       <header className="top">
         <button className="logo" onClick={reset} title="Start over">
           <span className="mark"><span /></span>
-          Visual-Lens
+          glimpse-It
         </button>
-        <span className="tag">44k products · CLIP + Qdrant</span>
       </header>
 
       <main>
@@ -136,9 +134,9 @@ export default function App() {
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
           >
-            <div className="lens" aria-hidden><span /><span /><span /></div>
-            <h1>Snap it. <em>Find it.</em></h1>
-            <p className="sub">Drop a product photo here, or pick one below. Then refine it in plain words, like <q>but in blue, under 2000</q>.</p>
+            <div className="lens" aria-hidden><Icon d="M3 8h4l2-3h6l2 3h4v12H3zM12 17a4 4 0 100-8 4 4 0 000 8z" /></div>
+            <h1>Find it in a <em>glimpse.</em></h1>
+            <p className="sub">Your camera is the search bar. Point, snap and shop. glimpse-It finds the look you want across 44,000+ products and lets you refine it in your own words.</p>
             {pickers}
           </section>
         )}

@@ -10,6 +10,7 @@ from app.safety import check
 from app.detect import detect
 from app.query import parse_query, guided
 from app.brand import fuse
+from app.scope import scope
 
 app = FastAPI(title="Visual-Lens")
 app.mount("/api/images_384", StaticFiles(directory="data/images_384"), name="images")
@@ -60,6 +61,11 @@ def search(file: UploadFile = File(...), box: str = Form(""), text: str = Form("
     crop = img.crop(tuple(map(int, box.split(",")))) if box else img
     if box:
         vec = encode_image(crop)
+    ok, looks_like = scope(vec)
+    if not ok:
+        return {"warning": f"This looks like {looks_like}. Visual-Lens doesn't have that kind of product yet, "
+                           "so there are no matching products to show.",
+                "brand": None, "understood": None, "results": []}
     plain = client.query_points("products", query=vec.tolist(), limit=10).points
     top = plain[0].payload if plain else {}
     brand = BRANDS.get(brand.strip().lower(), brand.strip())
